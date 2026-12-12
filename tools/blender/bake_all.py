@@ -9,9 +9,21 @@ code itself, or the scale it is shown at. The digests are kept in assets/models/
 the models. FORCE=1 bakes everything again; SEED=1 records the models on disk as current without baking.
 """
 import hashlib, json, os, sys, glob, traceback, time
-ROOT = "/Users/ijlalahmad/Desktop/test/Chronoscape"
+def _repo_root():
+    """This checkout's root, so the scripts run from any clone: found from $CHRONOSCAPE_ROOT, this file's own location,
+    or the working directory, in that order (a live Blender over MCP has no __file__: set CHRONOSCAPE_ROOT there)."""
+    for start in (os.environ.get("CHRONOSCAPE_ROOT"), globals().get("__file__"), os.getcwd()):
+        d = os.path.abspath(start) if start else None
+        while d:
+            if os.path.isfile(os.path.join(d, "tools", "blender", "chronokit.py")):
+                return d
+            d = None if os.path.dirname(d) == d else os.path.dirname(d)
+    raise RuntimeError("Chronoscape: cannot find the repository root. Run from inside the checkout, or set CHRONOSCAPE_ROOT=/path/to/repo")
+
+
+ROOT = _repo_root()
 sys.path.insert(0, os.path.join(ROOT, "tools", "blender"))
-ns = {"__name__": "bake_assets"}
+ns = {"__name__": "bake_assets", "__file__": os.path.join(ROOT, "tools", "blender", "bake_assets.py")}
 exec(open(os.path.join(ROOT, "tools", "blender", "bake_assets.py")).read(), ns)
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 flt = argv[0] if argv else None
@@ -107,6 +119,6 @@ with open(log, "a") as fh:
     fh.write(json.dumps({"done": time.strftime("%H:%M:%S")}) + "\n")
 
 # the study (the writing table and the things on it) bakes from its own builders, incrementally, into assets/models/study
-sns = {"__name__": "bake_study"}
+sns = {"__name__": "bake_study", "__file__": os.path.join(ROOT, "tools", "blender", "bake_study.py")}
 exec(open(os.path.join(ROOT, "tools", "blender", "bake_study.py")).read(), sns)
 sns["main"]()

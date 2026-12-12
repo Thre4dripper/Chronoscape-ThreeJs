@@ -6,11 +6,23 @@ to check a builder while writing it.
     (a key ending in "/" sketches every model of that city, e.g. "delhi/")
 """
 import os, sys, json, traceback
-ROOT = "/Users/ijlalahmad/Desktop/test/Chronoscape"
+def _repo_root():
+    """This checkout's root, so the scripts run from any clone: found from $CHRONOSCAPE_ROOT, this file's own location,
+    or the working directory, in that order (a live Blender over MCP has no __file__: set CHRONOSCAPE_ROOT there)."""
+    for start in (os.environ.get("CHRONOSCAPE_ROOT"), globals().get("__file__"), os.getcwd()):
+        d = os.path.abspath(start) if start else None
+        while d:
+            if os.path.isfile(os.path.join(d, "tools", "blender", "chronokit.py")):
+                return d
+            d = None if os.path.dirname(d) == d else os.path.dirname(d)
+    raise RuntimeError("Chronoscape: cannot find the repository root. Run from inside the checkout, or set CHRONOSCAPE_ROOT=/path/to/repo")
+
+
+ROOT = _repo_root()
 sys.path.insert(0, os.path.join(ROOT, "tools", "blender"))
-ns = {"__name__": "bake_assets"}
+ns = {"__name__": "bake_assets", "__file__": os.path.join(ROOT, "tools", "blender", "bake_assets.py")}
 exec(open(os.path.join(ROOT, "tools", "blender", "bake_assets.py")).read(), ns)
-pv = {"__name__": "preview"}
+pv = {"__name__": "preview", "__file__": os.path.join(ROOT, "tools", "blender", "preview.py")}
 exec(open(os.path.join(ROOT, "tools", "blender", "preview.py")).read(), pv)
 import bpy, chronokit
 

@@ -9,7 +9,19 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")) if "__file__" in globals() else "/Users/ijlalahmad/Desktop/test/Chronoscape"
+def _repo_root():
+    """This checkout's root, so the scripts run from any clone: found from $CHRONOSCAPE_ROOT, this file's own location,
+    or the working directory, in that order (a live Blender over MCP has no __file__: set CHRONOSCAPE_ROOT there)."""
+    for start in (os.environ.get("CHRONOSCAPE_ROOT"), globals().get("__file__"), os.getcwd()):
+        d = os.path.abspath(start) if start else None
+        while d:
+            if os.path.isfile(os.path.join(d, "tools", "blender", "chronokit.py")):
+                return d
+            d = None if os.path.dirname(d) == d else os.path.dirname(d)
+    raise RuntimeError("Chronoscape: cannot find the repository root. Run from inside the checkout, or set CHRONOSCAPE_ROOT=/path/to/repo")
+
+
+ROOT = _repo_root()
 for p in (os.path.join(ROOT, "tools", "blender"), os.path.join(ROOT, "tools", "blender", "models")):
     if p not in sys.path:
         sys.path.insert(0, p)
