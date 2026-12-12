@@ -21,7 +21,19 @@ import bpy
 import bmesh
 import numpy as np
 
-ROOT = "/Users/ijlalahmad/Desktop/test/Chronoscape"
+def _repo_root():
+    """This checkout's root, so the scripts run from any clone: found from $CHRONOSCAPE_ROOT, this file's own location,
+    or the working directory, in that order (a live Blender over MCP has no __file__: set CHRONOSCAPE_ROOT there)."""
+    for start in (os.environ.get("CHRONOSCAPE_ROOT"), globals().get("__file__"), os.getcwd()):
+        d = os.path.abspath(start) if start else None
+        while d:
+            if os.path.isfile(os.path.join(d, "tools", "blender", "chronokit.py")):
+                return d
+            d = None if os.path.dirname(d) == d else os.path.dirname(d)
+    raise RuntimeError("Chronoscape: cannot find the repository root. Run from inside the checkout, or set CHRONOSCAPE_ROOT=/path/to/repo")
+
+
+ROOT = _repo_root()
 TB = os.path.join(ROOT, "tools", "blender")
 STUDY = os.path.join(TB, "models", "study")
 for p in (TB, os.path.join(TB, "models"), STUDY):
@@ -30,7 +42,7 @@ for p in (TB, os.path.join(TB, "models"), STUDY):
 
 import chronokit  # noqa: E402
 
-_ns = {"__name__": "bake_assets"}
+_ns = {"__name__": "bake_assets", "__file__": os.path.join(TB, "bake_assets.py")}
 exec(open(os.path.join(TB, "bake_assets.py")).read(), _ns)
 set_cycles, split_seams, base_colors, select_only = _ns["set_cycles"], _ns["_split_seams"], _ns["_base_colors"], _ns["select_only"]
 
