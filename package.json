@@ -19,6 +19,7 @@
     "build": "pnpm validate && tsc -p tsconfig.json --noEmit && vite build && node scripts/bake-plates.mjs --out dist/plates && tsx scripts/build-pages.ts",
     "preview": "vite preview",
     "validate": "tsx scripts/validate-content.ts",
+    "check-setup": "node scripts/check-setup.mjs",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "assets:build": "tools/blender/build_all.sh",
