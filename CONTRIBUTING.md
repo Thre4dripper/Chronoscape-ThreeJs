@@ -25,6 +25,7 @@ You need Node.js 24, pnpm (the version is pinned in `package.json`, so `corepack
 ```bash
 pnpm install
 cp .env.example .env     # SITE_URL, used by the build
+pnpm check-setup         # lists what this machine has and lacks, and how to get it
 pnpm dev                 # http://localhost:5173
 ```
 
@@ -82,8 +83,12 @@ ground centre, top-level parts `p0_…`, `p1_…`, `p2_…` for the staged revea
 flicker).
 
 ```bash
-BAKE_CPU=1 Blender -b -P tools/blender/bake_all.py     # only what changed
+BLENDER="$(node scripts/find-blender.mjs)"                 # finds Blender, or says how to install it
+BAKE_CPU=1 "$BLENDER" -b -P tools/blender/bake_all.py    # only what changed
 ```
+
+To build models with an AI assistant driving Blender, see "Driving Blender from an AI assistant" in the
+[README](README.md#driving-blender-from-an-ai-assistant-optional).
 
 Commit the builder script and the exported GLB together.
 
