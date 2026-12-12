@@ -7,8 +7,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 id="$1"; shift
 export BAKE_CPU="${BAKE_CPU:-1}"
-BLENDER="${BLENDER:-/Users/ijlalahmad/Applications/Blender.app/Contents/MacOS/Blender}"
+export CHRONOSCAPE_ROOT="$PWD"
 skip() { [[ " ${SKIP:-} " == *" $1 "* ]]; }
+# Blender, only when a step needs it: $BLENDER, PATH, or the usual install locations (scripts/find-blender.mjs; `pnpm check-setup` checks)
+if ! skip bake || ! skip elevations; then BLENDER="$(node scripts/find-blender.mjs)"; fi
 python3 tools/content/build_city.py "$id"
 if ! skip bake; then
   "$BLENDER" -b -P tools/blender/bake_all.py -- "$id/" > "tools/blender/baked/bake_$id.out" 2>&1
