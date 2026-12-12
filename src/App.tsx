@@ -4,6 +4,8 @@ import { syncFromUrl, useNav } from "./nav";
 import { TitlePage } from "./ui/title/TitlePage";
 import { Flight } from "./ui/Flight";
 import { useSeo } from "./seo";
+import { webglSupport } from "./webgl";
+import { GraphicsBoundary, NoWebGL } from "./ui/NoWebGL";
 
 // three.js and everything 3D load only when they are needed
 const CityView = lazy(() => import("./CityView"));
@@ -24,18 +26,32 @@ export function App() {
     return () => removeEventListener("popstate", syncFromUrl);
   }, []);
 
+  // the map room and the cities are drawn with WebGL: without it, say so instead of mounting a view that throws
+  const gl = view === "title" ? null : webglSupport();
+  if (gl && !gl.ok) {
+    return (
+      <div className="app" data-view={view}>
+        <NoWebGL reason={gl.reason} />
+      </div>
+    );
+  }
+
   return (
     <div className="app" data-view={view}>
       {view === "title" && <TitlePage />}
       {view === "room" && (
-        <Suspense fallback={<div className="loading">Opening the map room …</div>}>
-          <MapRoom />
-        </Suspense>
+        <GraphicsBoundary key="room">
+          <Suspense fallback={<div className="loading">Opening the map room …</div>}>
+            <MapRoom />
+          </Suspense>
+        </GraphicsBoundary>
       )}
       {view === "city" && city && (
-        <Suspense fallback={null}>
-          <CityView key={city.id} city={city} />
-        </Suspense>
+        <GraphicsBoundary key={`city:${city.id}`}>
+          <Suspense fallback={null}>
+            <CityView key={city.id} city={city} />
+          </Suspense>
+        </GraphicsBoundary>
       )}
       {flight && <Flight key={`${flight.kind}:${flight.map.title}:${flight.image}`} flight={flight} />}
       {view === "city" && loading && !flight && <div className="loading">Unrolling {cityId} …</div>}
