@@ -22,6 +22,7 @@ import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { availableParallelism, totalmem } from "node:os";
 import { tmpdir } from "node:os";
+import { findChrome, loadDotEnv } from "./lib/tools.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const CACHE = join(ROOT, ".plate-cache");
@@ -33,19 +34,10 @@ const out = outIdx >= 0 ? resolve(ROOT, args[outIdx + 1]) : null;
 const only = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--out");
 const cities = JSON.parse(readFileSync(join(ROOT, "content/cities/index.json"), "utf8")).cities.map((c) => c.id);
 
-function findChrome() {
-  if (process.env.CHROME) return process.env.CHROME;
-  const home = process.env.HOME ?? "";
-  const candidates = [
-    `${home}/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`,
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/usr/bin/google-chrome",
-    "/usr/bin/google-chrome-stable",
-    "/usr/bin/chromium",
-    "/usr/bin/chromium-browser",
-  ];
-  const found = candidates.find((c) => existsSync(c));
-  if (!found) throw new Error("no Chrome found: set CHROME=/path/to/chrome");
+loadDotEnv();
+function chromePath() {
+  const found = findChrome();
+  if (!found) throw new Error(process.env.CHROME ? `CHROME is set to "${process.env.CHROME}", but there is no file there` : "no Chrome found: install Google Chrome or set CHROME=/path/to/chrome (pnpm check-setup checks)");
   return found;
 }
 
@@ -155,7 +147,7 @@ async function startChrome(port) {
   if (process.env.CI) chromeArgs.push("--no-sandbox"); // CI runners forbid the sandbox's user namespaces
   // extra flags for debugging, e.g. CHROME_ARGS=--disable-gpu to see how a GPU-less CI runner fares
   chromeArgs.push(...(process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean));
-  const proc = spawn(findChrome(), [...chromeArgs, "about:blank"], { stdio: "ignore" });
+  const proc = spawn(chromePath(), [...chromeArgs, "about:blank"], { stdio: "ignore" });
   let list;
   for (let i = 0; i < 80 && !list; i++) {
     await sleep(250);

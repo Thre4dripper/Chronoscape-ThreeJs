@@ -189,7 +189,7 @@ Conventions (the app depends on them):
 
 Check your models by sketching them (fast, no baking; ~2 s per model):
 
-    /Users/ijlalahmad/Applications/Blender.app/Contents/MacOS/Blender -b -P tools/blender/sketch.py -- <scratch_dir> <id>/
+    "$(node scripts/find-blender.mjs)" -b -P tools/blender/sketch.py -- <scratch_dir> <id>/
 
 It prints one `SKETCH {...}` line per model (size, faces, errors) and writes a PNG per model; look
 at a few with the Read tool and fix anything that looks wrong (floating parts, roofs through walls,
