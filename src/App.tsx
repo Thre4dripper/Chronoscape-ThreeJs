@@ -26,8 +26,11 @@ export function App() {
     return () => removeEventListener("popstate", syncFromUrl);
   }, []);
 
-  // the map room and the cities are drawn with WebGL: without it, say so instead of mounting a view that throws
-  const gl = view === "title" ? null : webglSupport();
+  // the map room and the cities are drawn with WebGL: without it, say so instead of mounting a view that throws.
+  // Not for the plate baker's page (dev server only, /<city>/?bake, see CityView): it draws on 2D canvases, and
+  // runs in a headless Chrome on a GPU-less CI runner, which has no WebGL at all
+  const bake = import.meta.env.DEV && new URLSearchParams(location.search).has("bake");
+  const gl = view === "title" || bake ? null : webglSupport();
   if (gl && !gl.ok) {
     return (
       <div className="app" data-view={view}>
