@@ -206,7 +206,11 @@ async function bakeCity(b, city) {
   await b.send("Page.navigate", { url: `${base}/${city}/?bake` });
   // ?bake loads only the city's data and the drawing code; the first load also waits for Vite to compile
   const meta = await waitFor(b, "window.__plateMeta ? window.__plateMeta() : null", 180000);
-  if (!meta) throw new Error(`bake hook not found for ${city} within 3 min (is ${base} a dev server?)`);
+  if (!meta) {
+    // say what the page shows instead (an error screen, a blank page), which usually names the cause
+    const shown = await b.evalv("(document.body?.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 200)", 5000).catch(() => "");
+    throw new Error(`bake hook not found for ${city} within 3 min (is ${base} a dev server?); the page shows: ${shown ? `"${shown}"` : "nothing"}`);
+  }
   await b.evalv(CARD_JS);
   const pack = JSON.parse(readFileSync(join(ROOT, "content/cities", city, "city.json"), "utf8"));
   const dir = join(CACHE, city);
